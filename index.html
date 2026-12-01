@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>今天，抽一題</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f3e9;color:#242c27;font-family:"Microsoft JhengHei",system-ui,sans-serif}main{max-width:850px;margin:auto;padding:clamp(22px,5vw,64px)}header{border-bottom:1px solid #c9cfc3;padding-bottom:20px;margin-bottom:23px}h1{font-size:clamp(36px,7vw,68px);letter-spacing:-.07em;margin:0;line-height:1.13}header p{margin:12px 0 0;color:#49554d}.filters,.actions{display:flex;flex-wrap:wrap;gap:8px}button{cursor:pointer;font:inherit;font-weight:700;border:1px solid #a9b4a9;border-radius:12px;min-height:46px;padding:8px 15px;background:#fffcf6;color:inherit}button[aria-pressed=true],.primary{background:#233c33;color:#fff;border-color:#233c33}button:focus-visible,summary:focus-visible{outline:3px solid #866200;outline-offset:3px}button:disabled{opacity:.5;cursor:default}.count{text-align:right;color:#49554d;margin:16px 0 9px;font-size:.9rem}.card{--paper:#e1ece0;--ink:#294538;background:var(--paper);color:var(--ink);min-height:315px;border:1px solid #83978a;border-radius:23px;padding:clamp(22px,6vw,48px);display:flex;flex-direction:column;justify-content:center;box-shadow:0 5px #f7f3e9,0 6px #83978a,0 10px #f7f3e9,0 11px #83978a}.card[data-kind="1"]{--paper:#f6e3d5;--ink:#643e2e}.card[data-kind="2"]{--paper:#e9e5f4;--ink:#4d4066}.tag{font-size:.91rem;font-weight:700;margin:0 0 14px}.question{font-size:clamp(23px,4.7vw,36px);font-weight:700;line-height:1.6;margin:0;overflow-wrap:anywhere}.actions{margin-top:27px}.primary{flex:1;min-width:132px}.prompt{margin-top:20px;padding:13px 15px;border:1px solid #c9cfc3;border-radius:12px;background:#fffcf6}summary{cursor:pointer;font-weight:700}.prompt ol{line-height:1.8;margin-bottom:0;padding-left:1.5em}.stage{display:grid;position:relative;perspective:1100px}
+.stage>*{grid-area:1/1;min-width:0}
+.back{display:none;place-items:center;align-content:center;gap:10px;min-height:100%;border:1px solid #233c33;border-radius:23px;background:repeating-linear-gradient(135deg,#294b3e 0 12px,#2e5144 12px 24px);color:#fff;backface-visibility:hidden}
+.back strong{font-size:52px}
+.flip ~ .back{display:grid;pointer-events:none}
+.flip{backface-visibility:hidden}
+.sparkles{position:absolute;inset:0;display:none;pointer-events:none;color:#946218;z-index:1}
+.flip ~ .sparkles{display:block}
+.sparkles span{position:absolute;left:var(--x);top:var(--y);font-size:var(--size);text-shadow:0 0 8px #ffdf79;}
+@keyframes reveal{from{opacity:0}to{opacity:1}}
+@media(max-width:420px){.filters button{flex:1 1 42%}.card{min-height:278px}}
+.emotion-cue{margin:22px 0 0;padding-top:14px;border-top:1px solid currentColor;font-size:clamp(16px,3vw,21px);font-weight:700}
+.page-nav{display:flex;gap:8px;margin-bottom:20px}
+.page-nav a{display:inline-flex;align-items:center;min-height:44px;padding:7px 14px;border-radius:10px;border:1px solid #a9b4a9;color:#233c33;text-decoration:none;font-weight:700}
+.page-nav a[aria-current=page]{background:#233c33;border-color:#233c33;color:#fff}
+.page-nav a:focus-visible,.jump a:focus-visible{outline:3px solid #866200;outline-offset:3px}
+.overview section{margin:24px 0;padding:clamp(15px,4vw,28px);border:1px solid #bac7bb;border-radius:18px;background:#fffcf6;scroll-margin-top:12px}
+.overview h2{margin:0;font-size:1.25rem}
+.overview ol{margin:10px 0 0;padding:0;list-style:none}
+.overview li{display:grid;grid-template-columns:3.6em 1fr;gap:8px;padding:12px 0;border-bottom:1px solid #e1dfd5;line-height:1.65}
+.overview li:last-child{border-bottom:0;padding-bottom:0}
+.question-id{font-weight:700;color:#405b4d;font-variant-numeric:tabular-nums}
+.jump{display:flex;flex-wrap:wrap;gap:10px 20px}
+.jump a{color:#233c33}
+
+body{background:#101b35 radial-gradient(ellipse at 74% 0%,#374971 0%,#1d2d51 34%,#101b35 72%) fixed;color:#f5f7ff}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle at 19px 23px,#d6e5ff 0 1px,transparent 1.5px),radial-gradient(circle at 61px 67px,#a9bce5 0 1px,transparent 1.5px),radial-gradient(circle at 47px 29px,#b2c9f1 0 .8px,transparent 1.4px);background-size:137px 113px,193px 171px,257px 139px;opacity:.42}
+main{position:relative}.count,header p{color:#d1dbee}header{border-color:#657699}
+button{color:#233044}button[aria-pressed=true],.primary,.page-nav a[aria-current=page]{background:#e1ebff;color:#172846;border-color:#e1ebff}
+.page-nav a,.jump a{color:#f0f4ff}.page-nav a:focus-visible,.jump a:focus-visible,button:focus-visible,summary:focus-visible{outline-color:#ffd88a}
+.overview section,.prompt{color:#233044}.card{box-shadow:0 5px #1f3054,0 6px #859ac2,0 10px #1f3054,0 11px #637da5}
+.back,.shuffle-stack i{border:2px solid #a5c0ec;background:repeating-linear-gradient(135deg,#263e6f 0 12px,#2c477c 12px 24px);border-radius:23px;box-shadow:0 8px 18px #080d20a6}
+.back{z-index:1}.back strong{color:#e6f2ff}
+.shuffle-stack{position:absolute;inset:0;display:none;pointer-events:none}
+.shuffle-stack i{position:absolute;inset:5px 11px}
+.flip ~ .shuffle-stack{display:block}
+
+
+.flip ~ .back{animation:deal-back 3.6s ease-in-out both}
+.flip{animation:deal-front 3.6s ease-in-out both}
+.sparkles{z-index:2;color:#f8fdff}
+.sparkles span{font-size:calc(var(--size) * 1.25);text-shadow:0 0 3px #244a7a,0 0 10px #3e74ae;animation:snow 1s 2.87s ease-out both}
+
+
+@keyframes deal-back{0%,73%{visibility:hidden;transform:translateY(10%) scale(.56)} 74%{visibility:visible;transform:translateY(10%) scale(.56)} 82%{transform:translateY(-13%) scale(.8) rotateZ(-3deg)} 87%{visibility:visible;transform:translateY(-5%) rotateY(-90deg) scale(.94)} 88%,100%{visibility:hidden;transform:rotateY(-90deg)}}
+@keyframes deal-front{0%,87%{visibility:hidden;transform:translateY(-5%) rotateY(90deg) scale(.94)} 88%{visibility:visible;transform:translateY(-5%) rotateY(90deg) scale(.94)} 97%{transform:translateY(2px) rotateY(-3deg)} 100%{transform:none}}
+@keyframes snow{0%{opacity:0;transform:translateY(-13px) scale(.4)}30%{opacity:1}68%{opacity:1}100%{opacity:0;transform:translate(var(--drift),25px) rotate(40deg) scale(.9)}}
+
+@media(prefers-reduced-motion:reduce){.flip{animation:reveal .32s ease-out both}.flip ~ .shuffle-stack,.flip ~ .back,.flip ~ .sparkles{display:none}}
+
+.stage{width:min(100%,460px);margin-inline:auto;perspective:850px;overflow:visible}
+.stage .card{aspect-ratio:1;min-height:0;padding:clamp(20px,5vw,36px)}
+.stage .question{font-size:clamp(20px,4.8vw,30px)}
+.stage .emotion-cue{margin-top:16px;padding-top:10px}
+.shuffle-stack{inset:0;perspective:850px;transform-style:preserve-3d}
+.shuffle-stack i{display:grid;place-items:center;inset:4%;color:#e7f1ff;font:normal 42px/1 system-ui;box-shadow:0 4px #1c2d51,0 6px #aac1e4,0 9px #1c2d51,0 11px #6b89bc,0 16px 20px #050b1a99;transform-style:preserve-3d}
+.shuffle-stack i::before{content:"❄";position:absolute;inset:12px;display:grid;place-items:center;border:1px solid #a5c0ec80;border-radius:13px}
+.shuffle-stack i:last-child{background:repeating-linear-gradient(135deg,#355585 0 12px,#3d6297 12px 24px)}
+.flip ~ .back{animation:deal-back 6.25s ease-in-out both}
+.flip{animation:deal-front 6.25s ease-in-out both}
+.sparkles span{animation-delay:5.47s}
+@media(max-width:480px){.stage{width:min(100%,calc(100vw - 62px))}}
+@media(prefers-reduced-motion:reduce){.flip{animation:reveal .32s ease-out both}.flip ~ .shuffle-stack,.flip ~ .back,.flip ~ .sparkles{display:none}}
+
+.card-fan{position:absolute;inset:0;display:none;pointer-events:none}
+.flip ~ .card-fan{display:block}
+.card-fan span{position:absolute;left:29%;top:22%;width:42%;height:56%;transform-origin:50% 100%;animation:fan-spread 6.25s ease-in-out both}
+.card-fan i{display:grid;place-items:center;width:100%;height:100%;border:2px solid #adc4ef;border-radius:clamp(9px,3vw,18px);background:repeating-linear-gradient(135deg,#263e6f 0 9px,#315088 9px 18px);box-shadow:1px 4px 10px #080f2a99,inset 0 0 0 4px #1c305222;color:#e6f2ff;font:normal clamp(19px,5vw,38px) system-ui;animation:fan-ripple .62s var(--delay) ease-in-out both}
+
+@keyframes fan-spread{0%,30%{opacity:0;transform:scale(.86)} 51%,74%{opacity:1;transform:rotate(var(--angle))} 83%,100%{opacity:0;transform:translateY(6%) rotate(var(--angle)) scale(.86)}}
+@keyframes fan-ripple{0%,100%{transform:translateY(0);filter:brightness(1)} 48%{transform:translateY(-9%);filter:brightness(1.28)}}
+@media(prefers-reduced-motion:reduce){.flip ~ .card-fan{display:none}}
+
+.shuffle-stack{animation:shuffle-phase 6.25s linear both}
+.shuffle-stack i,.shuffle-stack i:last-child{inset:12% 19%;border-width:1px;background:repeating-linear-gradient(135deg,#263e6f 0 9px,#315088 9px 18px);box-shadow:0 2px #a5c0ec,0 4px 9px #080f2a99;transform:translateY(var(--edge)) scale(.92);z-index:var(--order)}
+.flip ~ .shuffle-stack i{animation:shuffle-one .59s var(--wait) ease-in-out both}
+@keyframes shuffle-phase{0%,29%{opacity:1}36%,100%{opacity:0}}
+@keyframes shuffle-one{
+  0%{transform:translateY(var(--edge)) scale(.92);z-index:var(--order)}
+  35%{transform:translate(-31%,-16%) rotate(-11deg) scale(.94);z-index:7}
+  52%{transform:translate(-44%,-2%) rotate(-7deg) scale(.94);z-index:7}
+  76%{transform:translate(-25%,9%) rotate(3deg) scale(.92);z-index:0}
+  100%{transform:translateY(calc(var(--edge) + 3px)) scale(.9);z-index:0}
+}
+
+.ambient-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.ambient-snow span{position:absolute;top:-35px;left:var(--x);font-size:var(--size);line-height:1;color:#e9f3ff;text-shadow:0 0 8px #8db8f3;animation:ambient-fall var(--time) var(--delay) linear infinite;will-change:transform,opacity}
+@keyframes ambient-fall{
+  0%,15%{opacity:0;transform:translate(0,0) rotate(0deg)}
+  23%{opacity:.72}
+  52%{transform:translate(var(--drift),54vh) rotate(80deg)}
+  84%{opacity:.65}
+  100%{opacity:0;transform:translate(calc(var(--drift) * -.35),calc(100vh + 65px)) rotate(160deg)}
+}
+@media(max-width:480px){.ambient-snow span:nth-child(3n){opacity:.65;font-size:22px}}
+@media(prefers-reduced-motion:reduce){.ambient-snow{display:none}}
+</style>
+<div class="ambient-snow" aria-hidden="true"><span style="--x:3%;--size:10px;--time:12s;--delay:-0s;--drift:16px">❄</span><span style="--x:9%;--size:19px;--time:19s;--delay:-11s;--drift:-29px">❅</span><span style="--x:15%;--size:28px;--time:13s;--delay:-9s;--drift:42px">❆</span><span style="--x:21%;--size:10px;--time:20s;--delay:-13s;--drift:-55px">❄</span><span style="--x:29%;--size:19px;--time:14s;--delay:-2s;--drift:27px">❅</span><span style="--x:34%;--size:28px;--time:21s;--delay:-13s;--drift:-40px">❆</span><span style="--x:42%;--size:10px;--time:15s;--delay:-6s;--drift:53px">❄</span><span style="--x:49%;--size:19px;--time:22s;--delay:-11s;--drift:-25px">❅</span><span style="--x:56%;--size:28px;--time:16s;--delay:-8s;--drift:38px">❆</span><span style="--x:63%;--size:10px;--time:23s;--delay:-7s;--drift:-51px">❄</span><span style="--x:70%;--size:19px;--time:17s;--delay:-8s;--drift:23px">❅</span><span style="--x:77%;--size:28px;--time:24s;--delay:-1s;--drift:-36px">❆</span><span style="--x:83%;--size:10px;--time:18s;--delay:-6s;--drift:49px">❄</span><span style="--x:89%;--size:19px;--time:12s;--delay:-11s;--drift:-21px">❅</span><span style="--x:94%;--size:28px;--time:19s;--delay:-2s;--drift:34px">❆</span><span style="--x:97%;--size:10px;--time:13s;--delay:-9s;--drift:-47px">❄</span><span style="--x:12%;--size:19px;--time:20s;--delay:-16s;--drift:19px">❅</span><span style="--x:38%;--size:28px;--time:14s;--delay:-5s;--drift:-32px">❆</span><span style="--x:60%;--size:10px;--time:21s;--delay:-9s;--drift:45px">❄</span><span style="--x:86%;--size:19px;--time:15s;--delay:-14s;--drift:-17px">❅</span><span style="--x:25%;--size:28px;--time:22s;--delay:-0s;--drift:30px">❆</span><span style="--x:52%;--size:10px;--time:16s;--delay:-7s;--drift:-43px">❄</span><span style="--x:73%;--size:19px;--time:23s;--delay:-12s;--drift:56px">❅</span><span style="--x:92%;--size:28px;--time:17s;--delay:-15s;--drift:-28px">❆</span></div>
+<main>
+<nav class="page-nav" aria-label="頁面">
+<a href="#draw-view" id="draw-link" aria-current="page">抽卡</a>
+<a href="#questions-view" id="questions-link">題目總覽</a>
+</nav>
+<div id="draw-view">
+<header><h1>今天，抽一題</h1><p>抽一張生活情境卡，想想你會有什麼感受。</p></header>
+<nav class="filters" aria-label="抽題主題">
+<button type="button" data-filter="all" aria-pressed="true">全部題目</button>
+<button type="button" data-filter="0" aria-pressed="false">人際關係</button>
+<button type="button" data-filter="1" aria-pressed="false">情緒察覺</button>
+<button type="button" data-filter="2" aria-pressed="false">家庭生活</button>
+</nav>
+<p class="count" id="count"></p>
+<div class="stage"><section class="card" id="card" aria-live="polite" aria-atomic="true"><p class="tag" id="tag"></p><p class="question" id="question"></p><p class="emotion-cue" id="emotion-cue" hidden>如果是你，你會有什麼感受？</p></section><div class="shuffle-stack" aria-hidden="true"><i style="--order:0;--wait:0.00s;--edge:0px"></i><i style="--order:1;--wait:0.32s;--edge:3px"></i><i style="--order:2;--wait:0.64s;--edge:6px"></i><i style="--order:3;--wait:0.96s;--edge:9px"></i><i style="--order:4;--wait:1.28s;--edge:12px"></i></div><div class="card-fan" aria-hidden="true"><span style="--angle:-40deg;--delay:3.450s"><i>❄</i></span><span style="--angle:-27deg;--delay:3.615s"><i>❄</i></span><span style="--angle:-14deg;--delay:3.780s"><i>❄</i></span><span style="--angle:0deg;--delay:3.945s"><i>❄</i></span><span style="--angle:14deg;--delay:4.110s"><i>❄</i></span><span style="--angle:27deg;--delay:4.275s"><i>❄</i></span><span style="--angle:40deg;--delay:4.440s"><i>❄</i></span></div><div class="back" aria-hidden="true"><strong>❄</strong><span>情境卡</span></div><div class="sparkles" aria-hidden="true"><span style="--x:8%;--y:10%;--size:22px;--drift:-8px">❄</span><span style="--x:90%;--y:12%;--size:25px;--drift:8px">❅</span><span style="--x:82%;--y:84%;--size:19px;--drift:9px">❆</span></div></div>
+<div class="actions"><button type="button" class="primary" id="draw">抽一張</button><button type="button" id="reset" disabled>重新洗牌</button></div>
+<details class="prompt" id="prompt" hidden><summary>展開帶領追問</summary><ol><li>哪一個地方讓你有這種感受？</li><li>猜猜另一位同學會有什麼感受，再聽聽他怎麼說。</li></ol></details>
+</div>
+<div class="overview" id="questions-view" hidden>
+<header><h1>題目總覽</h1><p id="overview-count"></p></header>
+<nav class="jump" id="question-jumps" aria-label="跳到主題"></nav>
+<div id="question-list"></div>
+</div>
+</main>
+<script>
+const questions = [
+  [
+    "老師說這次要用抽籤分組。你本來想跟好朋友一組，結果你們抽到不同組。",
+    "下課時，幾個同學圍在一起聊天。你一走過去，他們就停下來了。",
+    "班上來了一位新同學。下課時，你看到他一個人坐著。你走過去想打招呼，他抬起頭，先對你笑了一下。",
+    "有個同學在走廊跌倒了，旁邊幾個人笑了起來。你剛好走過。",
+    "你的橡皮擦找不到了。下午，你看見後面的同學拿出一塊和你那塊一模一樣的橡皮擦。",
+    "下課時，同學說：「我每天想玩手機多久都可以！」你想到自己每天只能玩 30 分鐘。",
+    "體育課要分隊打球。同學一個個被叫走，最後才輪到你。",
+    "下課時，你聽見兩個同學拿你好朋友說錯的話開玩笑。",
+    "你畫了好久，終於把畫畫完了。旁邊的同學不小心碰倒水杯，水流到你的畫上，顏色一下子暈開，原本畫好的圖案都看不清楚了。",
+    "你借同學一盒彩色筆。拿回來時，你發現紅色筆尖斷了，借你筆的同學沒提到這件事。",
+    "你想跟同學一起練接力，他們對你說：「我們人數夠了，你下次再來。」",
+    "幾個同學說他們今天都不要理某位同學，還叫你也不要跟那個人說話。",
+    "考卷剛發下來，旁邊的同學看著自己的分數說：「這麼簡單，怎麼會有人不及格？」",
+    "你用紙盒做了一隻機器人。隔天，同學帶來一隻跟你的很像的機器人，還對你說：「我看了你的，也想做一隻！」",
+    "你們說好被碰到的人要停下來。有個同學被碰到還繼續跑，最後他那隊贏了。",
+    "排隊進教室時，後面的同學一直踩到你的鞋跟。你提醒過他一次，沒多久又被踩到了。",
+    "這幾天，你的好朋友一下課就去找新朋友玩。今天也是，你還沒叫住他，他就跑過去了。",
+    "你生日帶糖果來班上分。輪到最後一位同學時，你才發現袋子裡已經沒有糖果了。",
+    "放學時下大雨，你沒帶傘。一位平常很少跟你說話的同學走過來，問你要不要一起撐傘到校門口。",
+    "你和同學約好週末去圖書館。你到了以後，等了半個小時他才來。"
+  ],
+  [
+    "明天要去校外教學，你都把背包準備好了。晚上，天氣預報說明天一整天都會下雨。",
+    "你花了好幾天，終於把作品做完了。同學拿起來看時，不小心把它弄壞了。",
+    "上課剛響鐘，老師突然叫到你的名字，請你把昨天的作業拿出來給他看。",
+    "全班一起上台表演。你說完自己的台詞後，台下響起了很大的掌聲。",
+    "你把一件只想自己知道的事寫在日記裡。隔天早上，你發現日記本攤開在桌上。",
+    "朝會時，校長叫你上台，頒給你說故事比賽第一名的獎狀。全校同學都看著你。",
+    "晚上剛關燈，你就聽見窗外傳來「咚、咚」兩聲。你看不清楚窗外有什麼。",
+    "你在台上講到一半，突然忘了下一句。教室安靜下來，大家等著你說下去。",
+    "你期待了好久的生日禮物，拆開後發現是兩本練習本，一本國語、一本數學。",
+    "電影快結束時，主角為了救大家，自己沒能回來。你聽見旁邊有人吸鼻子。",
+    "考試時，有個坐在你附近的同學偷看答案。你沒偷看，老師請你去辦公室說說當時看到了什麼。",
+    "比賽剩最後一球，你沒接到，這一場也輸了。回到隊伍裡時，大家都沒說話。",
+    "你走在路上，突然有一隻沒牽繩的大狗，一邊叫一邊朝你跑過來。",
+    "你練了好久的腳踏車。今天沒用輔助輪，也沒人扶，你一下子騎了好遠。",
+    "有一題你練了好幾次才學會。今天你終於算對了，老師請你上台，跟全班分享你是怎麼算的。",
+    "放學路上，你伸手摸口袋，才發現悠遊卡和零用錢都不見了。",
+    "你和家人說好週末要去遊樂園。出發前一天，他們說臨時要工作，這次去不了了。",
+    "你平常一回家，家裡的狗就會跑來找你。今天牠一直趴著，連最愛吃的東西也沒吃。",
+    "拍班級合照時，你踮起腳，想看看自己會不會被擋住。旁邊的同學往旁邊挪了一步，說：「你站這裡，我們兩個都拍得到。」",
+    "英文課上，老師請每個人用英文說幾句話介紹自己。老師第一個叫到你的名字。"
+  ],
+  [
+    "晚餐吃到一半，家裡兩個大人為了誰要洗碗，越說越大聲。你還坐在餐桌旁。",
+    "哥哥把房間弄得很亂。媽媽走進來，以為是你弄的。你才剛開口，她就叫你先把東西收好。",
+    "碗裡有你不愛吃的青椒。家人說：「要吃完才可以離開餐桌。」",
+    "媽媽說今天可以玩 30 分鐘手機。你玩到第 25 分鐘，手機突然沒電關機了。",
+    "妹妹不小心把你最喜歡的漫畫撕破了。家人看了一眼，對你說：「她還小，你讓她一下。」",
+    "你本來想週末在家做自己想做的事。家人突然說，全家已經約好要去露營。",
+    "這次你的考試分數比上次低。家人看完考卷，說：「你怎麼不學學隔壁的阿明？」",
+    "晚飯後，家人告訴你，全家快要搬家了，下學期你會去另一所學校。",
+    "你回家說同學下課一直拿你的名字開玩笑。家人聽了，說：「他們可能只是在跟你玩吧。」",
+    "逛夜市時，家人說你可以挑一樣小東西。你找到一個想要很久的吊飾，正要伸手拿，老闆說最後一個剛被買走了。",
+    "你收集了好久的貼紙放在桌上。家人整理桌子時，以為那些貼紙是垃圾，把它們丟掉了。",
+    "你放學回家，一開門就聽見家人喊「生日快樂！」桌上還放著一個蛋糕。",
+    "這幾天，爸爸回家時你都已經睡了。今天你吃完晚飯，他就到家了，還問你要不要一起玩桌遊。",
+    "你想有一個自己的房間。家人說家裡房間不夠，你還要跟手足一起睡同一間。",
+    "晚飯後，家人突然說：「從今天開始，晚餐的碗和家裡的垃圾都交給你處理。」",
+    "你看到媽媽的手機桌布是你小時候的照片。她笑著跟你說：「我上班累的時候，看一眼就會想到你。」",
+    "家人拍到你吃東西時，嘴邊沾了醬的樣子。你不喜歡那張照片，後來卻發現它被傳到家族群組了。",
+    "一位長輩塞了零用錢給你，還小聲說：「這是給你的，先別跟家裡的人說喔。」",
+    "你剛放學回家，書包還沒放下，媽媽就問：「今天上課做了什麼？下課跟誰一起玩？」",
+    "你想幫忙拖地。地板拖好了，你轉身時卻不小心碰倒桌上的花瓶，花瓶掉到地上碎了。"
+  ]
+];
+const categories = ['人際關係篇', '情緒察覺篇', '家庭生活篇'];
+const cards = questions.flatMap((group, kind) => group.map((question, index) => ({question, kind, id: kind * 20 + index})));
+const filters = [...document.querySelectorAll('[data-filter]')];
+const card = document.getElementById('card');
+const tag = document.getElementById('tag');
+const question = document.getElementById('question');
+const count = document.getElementById('count');
+const draw = document.getElementById('draw');
+const reset = document.getElementById('reset');
+const prompt = document.getElementById('prompt');
+const emotionCue = document.getElementById('emotion-cue');
+const seen = new Set();
+let active = 'all';
+function matchingCards() {
+  return cards.filter(item => active === 'all' || item.kind === Number(active));
+}
+function remainingCards() {
+  return matchingCards().filter(item => !seen.has(item.id));
+}
+function updateControls() {
+  const total = matchingCards().length;
+  const remaining = remainingCards().length;
+  count.textContent = '已抽 ' + (total - remaining) + ' / ' + total + ' 題';
+  draw.disabled = remaining === 0;
+  reset.disabled = remaining === total;
+}
+function showBack() {
+  card.dataset.kind = active;
+  card.classList.remove('flip');
+  tag.textContent = active === 'all' ? '情境卡' : categories[Number(active)];
+  question.textContent = remainingCards().length ? '準備好了嗎？' : '這個主題抽完了。';
+  draw.textContent = '抽一張';
+  prompt.open = false;
+  prompt.hidden = true;
+  emotionCue.hidden = true;
+  updateControls();
+}
+for (const filter of filters) {
+  filter.addEventListener('click', () => {
+    if (active === filter.dataset.filter) return;
+    active = filter.dataset.filter;
+    for (const button of filters) {
+      button.setAttribute('aria-pressed', String(button === filter));
+    }
+    showBack();
+  });
+}
+draw.addEventListener('click', () => {
+  const remaining = remainingCards();
+  if (!remaining.length) return;
+  const item = remaining[Math.floor(Math.random() * remaining.length)];
+  seen.add(item.id);
+  card.dataset.kind = item.kind;
+  tag.textContent = categories[item.kind];
+  question.textContent = item.question;
+  prompt.open = false;
+  prompt.hidden = false;
+  emotionCue.hidden = false;
+  card.classList.remove('flip');
+  void card.offsetWidth;
+  card.classList.add('flip');
+  draw.textContent = '抽下一張';
+  updateControls();
+  if (draw.disabled && document.activeElement === draw) reset.focus();
+});
+reset.addEventListener('click', () => {
+  for (const item of matchingCards()) seen.delete(item.id);
+  showBack();
+  draw.focus();
+});
+showBack();
+
+const drawView = document.getElementById('draw-view');
+const questionsView = document.getElementById('questions-view');
+const drawLink = document.getElementById('draw-link');
+const questionsLink = document.getElementById('questions-link');
+const questionList = document.getElementById('question-list');
+const jumps = document.getElementById('question-jumps');
+document.getElementById('overview-count').textContent = '共 ' + cards.length + ' 題';
+for (const [kind, group] of questions.entries()) {
+  const section = document.createElement('section');
+  section.id = 'topic-' + (kind + 1);
+  const heading = document.createElement('h2');
+  heading.textContent = categories[kind] + '（' + group.length + ' 題）';
+  section.append(heading);
+  const jump = document.createElement('a');
+  jump.href = '#' + section.id;
+  jump.textContent = categories[kind];
+  jumps.append(jump);
+  const list = document.createElement('ol');
+  for (const [index, text] of group.entries()) {
+    const row = document.createElement('li');
+    const number = document.createElement('span');
+    number.className = 'question-id';
+    number.textContent = ['人際', '情緒', '家庭'][kind] + String(index + 1).padStart(2, '0');
+    const wording = document.createElement('span');
+    wording.textContent = text;
+    row.append(number, wording);
+    list.append(row);
+  }
+  section.append(list);
+  questionList.append(section);
+}
+function updateView() {
+  const topic = /^#topic-[1-3]$/.test(window.location.hash);
+  const overview = topic || window.location.hash === '#questions-view';
+  questionsView.hidden = !overview;
+  drawView.hidden = overview;
+  drawLink.setAttribute('aria-current', overview ? 'false' : 'page');
+  questionsLink.setAttribute('aria-current', overview ? 'page' : 'false');
+  if (topic) document.getElementById(window.location.hash.slice(1)).scrollIntoView();
+  else window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', updateView);
+updateView();
+</script></html>
